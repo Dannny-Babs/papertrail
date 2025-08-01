@@ -3,6 +3,7 @@ import Image from "next/image";
 import { useState } from 'react'
 import { supabase } from '@/app/lib/supabase'
 import { useRouter } from 'next/navigation'
+import Button from '@/app/components/ui/button'
 
 export default function Login() {
     const [email, setEmail] = useState('')
@@ -55,7 +56,8 @@ export default function Login() {
                             <input type="email" placeholder="Enter your email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full p-3 border-[1.5px] border-gray-200 rounded-lg" />
 
                         </div>
-                        <button type="submit" disabled={loading} className="w-full p-4 bg-stone-900 text-white rounded-lg">Login</button>
+                        <Button type="submit" disabled={loading}  loading={loading} className="w-full h-12">Login</Button>
+
                     </form>
                     {message && <p>{message}</p>}
                 </div>
