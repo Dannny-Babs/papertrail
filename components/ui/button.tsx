@@ -19,11 +19,11 @@ export default function Button({ className, children, variant = "primary", loadi
             )}
             {...props}
         >
-            {loading && 
-            <div className="flex flex-row gap-3 items-center justify-center px-2">
-            <IOSpinner light={variant === "secondary"} />
-            <p className={`text-sm font-medium ${variant === "secondary" ? "text-slate-800" : "text-white"} animate-pulse`}>Loading...</p>
-            </div>
+            {loading &&
+                <div className="flex flex-row gap-3 items-center justify-center px-2">
+                    <IOSpinner light={variant === "secondary"} />
+                    <p className={`text-sm font-medium ${variant === "secondary" ? "text-slate-800" : "text-white"} animate-pulse`}>Loading...</p>
+                </div>
             }
             {!loading && children}
         </button>
