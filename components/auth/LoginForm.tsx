@@ -19,7 +19,7 @@ import {
     FormLabel,
     FormMessage,
 } from "@/components/ui/form"
-import { signInWithOTP } from "@/app/lib/auth"
+import { signInWithOTP } from "@/lib/auth"
 
 const FormSchema = z.object({
     email: z.string().email({

@@ -23,7 +23,7 @@ import {
     InputOTPGroup,
     InputOTPSlot,
 } from "@/components/ui/input-otp"
-import { verifyOTP } from "@/app/lib/auth"
+import { verifyOTP } from "@/lib/auth"
 
 const FormSchema = z.object({
     pin: z.string().min(6, {
@@ -60,7 +60,7 @@ export default function VerifyForm({ email }: VerifyFormProps) {
 
             await verifyOTP(decodeURIComponent(email), data.pin)
             toast.success("Email verified successfully!")
-            router.push("/")
+            router.push("/(onboarding)")
         } catch (error: unknown) {
             const errorMessage = error instanceof Error ? error.message : 'Unknown error'
             toast.error(`Verification failed: ${errorMessage}`)
