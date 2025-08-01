@@ -7,7 +7,6 @@ import { z } from "zod"
 import Image from "next/image"
 import Link from "next/link"
 import { useState } from 'react'
-import { supabase } from '@/app/lib/supabase'
 import { useRouter } from 'next/navigation'
 
 import Button from '@/components/ui/button'
@@ -20,6 +19,7 @@ import {
     FormLabel,
     FormMessage,
 } from "@/components/ui/form"
+import { signInWithOTP } from "@/app/lib/auth"
 
 const FormSchema = z.object({
     email: z.string().email({
@@ -42,14 +42,7 @@ export default function LoginForm() {
         setLoading(true)
 
         try {
-            const { error } = await supabase.auth.signInWithOtp({
-                email: data.email,
-                options: {
-                    shouldCreateUser: true, // This handles signup too
-                },
-            })
-
-            if (error) throw error
+            await signInWithOTP(data.email)
 
             toast.success("Check your email for the login code!")
             router.push(`/verify?email=${encodeURIComponent(data.email)}`)
