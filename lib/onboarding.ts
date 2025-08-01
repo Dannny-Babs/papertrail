@@ -61,16 +61,20 @@ export async function checkOnboardingStatus(
 export async function saveProfile(
   userId: string,
   profile: {
+    email: string;
     username: string;
     fullName: string;
-    avatarUrl?: string;
+    school: string;
+    degree: string;
   }
 ) {
   const { error } = await supabase.from("users").upsert({
     id: userId,
+    email: profile.email,
     username: profile.username,
     full_name: profile.fullName,
-    avatar_url: profile.avatarUrl,
+    school: profile.school,
+    degree: profile.degree,
     updated_at: new Date().toISOString(),
   });
 

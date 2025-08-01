@@ -1,12 +1,9 @@
 'use client'
-
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
-import { useRouter } from "next/navigation"
 import { useState, useEffect } from "react"
-
 import Button from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -18,6 +15,8 @@ import {
     FormMessage,
 } from "@/components/ui/form"
 import { useOnboarding } from "@/lib/onboarding-context"
+import { checkUsernameAvailable, saveProfile } from "@/lib/onboarding"
+import { getCurrentUser } from "@/lib/auth"
 
 const FormSchema = z.object({
     full_name: z.string().min(1, {
@@ -64,12 +63,7 @@ export default function ProfileForm() {
 
             setCheckingUsername(true)
             try {
-                // TODO: Implement checkUsernameAvailable function
-                // const available = await checkUsernameAvailable(username)
-                // setUsernameAvailable(available)
-
-                // For now, simulate availability check
-                const available = Math.random() > 0.5
+                const available = await checkUsernameAvailable(username)
                 setUsernameAvailable(available)
             } catch  {
                 setUsernameAvailable(null)
@@ -97,7 +91,18 @@ export default function ProfileForm() {
 
         try {
             // TODO: Save profile data to Supabase
-            console.log("Profile data:", data)
+            const user = await getCurrentUser()
+            if (!user) {
+                toast.error("User not found")
+                return
+            }
+            await saveProfile(user.id, {
+                email: user.email || "",  
+                username: data.username,
+                fullName: data.full_name,
+                school: data.school,
+                degree: data.degree,
+            })
             toast.success("Profile updated successfully!")
 
             updateData({
@@ -170,7 +175,12 @@ export default function ProfileForm() {
                                             <p className="mt-1 text-sm text-stone-500">Checking availability...</p>
                                         )}
                                         {usernameAvailable === true && (
-                                            <p className="mt-1 text-sm text-green-600 flex flex-row items-center gap-2"><span className="text-green-600"><div className="w-2 h-2 bg-green-600 shadow-sm shadow-green-700 animate-pulse rounded-full"></div></span> Username available</p> 
+                                            <span className="mt-1 text-sm text-green-600 flex flex-row items-center gap-2">
+                                                <span className="text-green-600">
+                                                    <span className="w-2 h-2 bg-green-600 shadow-sm shadow-green-700 animate-pulse rounded-full inline-block"></span>
+                                                </span>
+                                                Username available
+                                            </span>
                                         )}
                                         {usernameAvailable === false && (
                                             <p className="mt-1 text-sm text-red-600">Username is taken</p>

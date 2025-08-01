@@ -20,6 +20,7 @@ import {
     FormMessage,
 } from "@/components/ui/form"
 import { Checkbox } from "@/components/ui/checkbox"
+import { useOnboarding } from "@/lib/onboarding-context"
 
 const FormSchema = z.object({
     following: z.array(z.string()),
@@ -100,7 +101,7 @@ export default function PeersForm() {
     const [searching, setSearching] = useState(false)
     const [completing, setCompleting] = useState(false)
     const router = useRouter()
-
+    const { setStep } = useOnboarding()
     // Mock current user - replace with actual user context
     const currentUser = { id: "current-user-id" }
 
@@ -187,8 +188,8 @@ export default function PeersForm() {
 
             toast.success('Onboarding completed successfully!')
 
-            // Redirect to dashboard
-            router.push('/dashboard')
+            // Move to next step
+            setStep(4)
         } catch (error) {
             console.error('Complete onboarding error:', error)
             toast.error('There was an error completing your profile. Please try again.')
