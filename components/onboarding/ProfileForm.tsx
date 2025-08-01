@@ -17,6 +17,7 @@ import {
     FormLabel,
     FormMessage,
 } from "@/components/ui/form"
+import { useOnboarding } from "@/lib/onboarding-context"
 
 const FormSchema = z.object({
     full_name: z.string().min(1, {
@@ -36,7 +37,8 @@ const FormSchema = z.object({
 })
 
 export default function ProfileForm() {
-    const router = useRouter()
+ 
+    const { updateData, setStep } = useOnboarding()
     const [usernameAvailable, setUsernameAvailable] = useState<boolean | null>(null)
     const [checkingUsername, setCheckingUsername] = useState(false)
 
@@ -98,8 +100,13 @@ export default function ProfileForm() {
             console.log("Profile data:", data)
             toast.success("Profile updated successfully!")
 
-            // Navigate to next step
-            router.push("/onboarding/interests")
+            updateData({
+                full_name: data.full_name,
+                username: data.username,
+                school: data.school,
+                degree: data.degree,
+            })
+            setStep(2)
         } catch (error: unknown) {
             const errorMessage = error instanceof Error ? error.message : 'Unknown error'
             toast.error(`Failed to update profile: ${errorMessage}`)

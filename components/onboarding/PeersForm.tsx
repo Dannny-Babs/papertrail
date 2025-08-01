@@ -65,14 +65,6 @@ const suggestedUsers = [
         avatar: null,
         bio: "Quantum physicist researching quantum computing",
         interests: ["physics", "computer-science", "mathematics"]
-    },
-    {
-        id: "6",
-        username: "bio_engineer",
-        fullName: "Dr. Lisa Wang",
-        avatar: null,
-        bio: "Biomedical engineer developing medical devices",
-        interests: ["engineering", "medicine", "biology"]
     }
 ]
 
@@ -110,17 +102,16 @@ export default function PeersForm() {
     }
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-8">
-            <div className="max-w-2xl mx-auto w-full">
-                {/* Header */}
-                <div className="text-center mb-8">
-                    <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-                        Connect with peers
-                    </h1>
-                    <p className="text-gray-600 dark:text-gray-300">
-                        Follow researchers and discover papers through your network
-                    </p>
-                </div>
+        <div className="w-full">
+            <div className="w-full">
+                <div className="mb-6">
+                        <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+                            Connect with peers
+                        </h2>
+                        <p className="text-gray-600 dark:text-gray-300">
+                            Follow researchers and discover papers through your network
+                        </p>
+                    </div>
 
                 {/* Suggested Users */}
                 <Form {...form}>
@@ -223,15 +214,7 @@ export default function PeersForm() {
                     </form>
                 </Form>
 
-                {/* Progress indicator */}
-                <div className="mt-8 flex justify-center">
-                    <div className="flex space-x-2">
-                        <div className="w-3 h-3 bg-gray-300 dark:bg-gray-600 rounded-full"></div>
-                        <div className="w-3 h-3 bg-gray-300 dark:bg-gray-600 rounded-full"></div>
-                        <div className="w-3 h-3 bg-gray-300 dark:bg-gray-600 rounded-full"></div>
-                        <div className="w-3 h-3 bg-blue-600 rounded-full"></div>
-                    </div>
-                </div>
+         
             </div>
         </div>
     )
