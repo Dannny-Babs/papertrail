@@ -1,9 +1,9 @@
-"use client"
-
 import TopBar from "@/components/dashboard/TopBar"
 import ReadingProgress from "@/components/dashboard/ReadingProgress"
 import SocialFeedItem from "@/components/dashboard/SocialFeedItem"
 import DiscoverySection from "@/components/dashboard/DiscoverySection"
+import ContinueReading from "@/components/dashboard/ContinueReading"
+
 
 export default function Dashboard() {
     // Mock data - replace with real data later
@@ -11,6 +11,20 @@ export default function Dashboard() {
         papersRead: 3,
         nextPaper: "Attention Is All You Need"
     }
+
+    const continueReadingData = [
+        {
+            title: "Artificial intelligence assisted improved human-computer interactions for computer systems",
+            author: "Mohammed S. Alkatheiri",
+            progress: 45
+        },
+        {
+            title: "Natural Language Processing for Human Computer Interaction",
+            author: "Carlos Enrique Montenegro Marin et al.",
+            progress: 20
+        },
+
+    ]
 
     const socialFeed = [
         {
@@ -90,25 +104,38 @@ export default function Dashboard() {
         }
     ]
 
+
+
     return (
         <div className="min-h-screen bg-[#FBFAF9]">
             <TopBar />
 
             {/* Main Content */}
-            <div className="w-full flex flex-col md:flex-row  md:gap-8  md:px-6 md:py-8  px-3 py-4 ">
-                <div className="flex flex-col gap-12 md:w-2/5">
+            <div className="w-full flex flex-col md:flex-row  md:gap-4  md:px-6 md:py-8 px-3 py-4 ">
+                <div className="flex flex-col  md:w-2/5 g">
                     <ReadingProgress
                         papersRead={readingProgress.papersRead}
-                        nextPaper={readingProgress.nextPaper}
+                        totalPapersRead={10}
                     />
+                    <div className="border border-[#F1F0EF] rounded-xl p-4 bg-white">
+                        <h3 className="text-lg font-semibold text-[#5F4632]">
+                            Continue Reading
+                        </h3>
+                        {continueReadingData.map((item) => (
+                            <ContinueReading
+                                key={item.title}
+                                title={item.title}
+                                author={item.author}
+                                progress={item.progress}
+                            />
+                        ))}
+                    </div>
                 </div>
                 <div className="md:w-3/5 ">
                     <ReadingProgress
                         papersRead={readingProgress.papersRead}
-                        nextPaper={readingProgress.nextPaper}
+                        totalPapersRead={10}
                     />
-
-
 
                     {/* Social Feed */}
                     <div className="space-y-3 bg-white rounded-xl  border border-[#F1F0EF] overflow-hidden">
@@ -145,11 +172,7 @@ export default function Dashboard() {
                         />
                     </div>
                 </div>
-
             </div>
-
-            {/* Main Content */}
-
         </div>
     )
 }   

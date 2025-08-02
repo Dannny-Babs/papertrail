@@ -41,6 +41,7 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --color-card-background: var(--card-background);
 }
 
 body {
@@ -81,6 +82,7 @@ body {
   --sidebar-accent-foreground: #664023;
   --sidebar-border: #E4D4C7;
   --sidebar-ring: #E4D4C7;
+  --card-background: #F9F7F6;
 }
 
 .dark {

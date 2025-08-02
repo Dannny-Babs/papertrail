@@ -12,9 +12,10 @@ import {
   SidebarMenuSubButton,
   SidebarHeader,
   SidebarFooter,
+  SidebarGroupLabel,
 } from "@/components/ui/sidebar"
 import Image from "next/image"
-import { Home, BookOpen, Search, FolderOpen, Settings, Headset } from "lucide-react"
+import { HomeSmile, BookBookmark, Compass, Library, Settings, HeadphonesRound } from '@solar-icons/react-perf/Linear'
 import { NavSecondary } from "./nav-secondary"
 import { NavUser } from "./nav-user"
 
@@ -29,12 +30,12 @@ const data = {
     {
       title: "Home",
       url: "/dashboard",
-      icon: Home,
+      icon: HomeSmile,
     },
     {
       title: "Library",
       url: "/dashboard/library",
-      icon: BookOpen,
+      icon: BookBookmark,
       items: [
         {
           title: "To Read",
@@ -53,14 +54,37 @@ const data = {
     {
       title: "Discover",
       url: "/dashboard/discover",
-      icon: Search,
+      icon: Compass,
+    },
+
+  ],
+  navCollections: [
+
+    {
+      title: "AI Agents",
+      url: "/dashboard/collections",
+      icon: Library,
     },
     {
-      title: "Collections",
+      title: "Human-AI Interaction",
       url: "/dashboard/collections",
-      icon: FolderOpen,
-    },   
+      icon: Library,
+    },
+    {
+      title: "RAG Databases",
+      url: "/dashboard/collections",
+      icon: Library,
+    },
+    {
+      title: "LLM Inference",
+      url: "/dashboard/collections",
+      icon: Library,
+    },
   ],
+
+
+
+
   navSecondary: [
     {
       title: "Settings",
@@ -70,8 +94,8 @@ const data = {
     {
       title: "Get Help",
       url: "#",
-      icon: Headset,
-   },
+      icon: HeadphonesRound,
+    },
   ],
 }
 
@@ -85,14 +109,15 @@ export function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
+          <SidebarGroupLabel>Main</SidebarGroupLabel>
           <SidebarMenu>
             {data.navMain.map((item) => {
               const IconComponent = item.icon
               return (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild>
+                <SidebarMenuItem key={item.title} >
+                  <SidebarMenuButton asChild isActive={typeof window !== "undefined" ? window.location.pathname === item.url : false}>
                     <a href={item.url} className="font-medium flex items-center gap-3">
-                      {IconComponent && <IconComponent size={20} />}
+                      {IconComponent && <IconComponent size={24} />}
                       {item.title}
                     </a>
                   </SidebarMenuButton>
@@ -107,6 +132,24 @@ export function AppSidebar() {
                       ))}
                     </SidebarMenuSub>
                   ) : null}
+                </SidebarMenuItem>
+              )
+            })}
+          </SidebarMenu>
+        </SidebarGroup>
+        <SidebarGroup>
+          <SidebarGroupLabel>Collections</SidebarGroupLabel>
+          <SidebarMenu>
+            {data.navCollections.map((item) => {
+              const IconComponent = item.icon
+              return (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton asChild>
+                    <a href={item.url} className="font-medium flex items-center gap-3">
+                      {IconComponent && <IconComponent size={24} />}
+                      {item.title}
+                    </a>
+                  </SidebarMenuButton>
                 </SidebarMenuItem>
               )
             })}
