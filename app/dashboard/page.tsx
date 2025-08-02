@@ -17,7 +17,7 @@ export default function Dashboard() {
             id: 1,
             user: {
                 name: "Sarah Chen",
-                avatar: "/api/placeholder/32/32",
+                avatar: "/avatar/avatar01.png",
                 handle: "@sarahchen"
             },
             action: "added to library",
@@ -33,7 +33,7 @@ export default function Dashboard() {
             id: 2,
             user: {
                 name: "Alex Rodriguez",
-                avatar: "/api/placeholder/32/32",
+                avatar: "/avatar/avatar02.png",
                 handle: "@alexrod"
             },
             action: "rated",
@@ -91,50 +91,65 @@ export default function Dashboard() {
     ]
 
     return (
-        <div className="min-h-screen bg-gray-50">
+        <div className="min-h-screen bg-[#FBFAF9]">
             <TopBar />
 
             {/* Main Content */}
-            <div className="max-w-4xl mx-auto px-6 py-8">
-                <ReadingProgress
-                    papersRead={readingProgress.papersRead}
-                    nextPaper={readingProgress.nextPaper}
-                />
+            <div className="w-full flex flex-col md:flex-row  md:gap-8  md:px-6 md:py-8  px-3 py-4 ">
+                <div className="flex flex-col gap-12 md:w-2/5">
+                    <ReadingProgress
+                        papersRead={readingProgress.papersRead}
+                        nextPaper={readingProgress.nextPaper}
+                    />
+                </div>
+                <div className="md:w-3/5 ">
+                    <ReadingProgress
+                        papersRead={readingProgress.papersRead}
+                        nextPaper={readingProgress.nextPaper}
+                    />
 
-                {/* Social Feed */}
-                <div className="space-y-6">
-                    {socialFeed.map((item) => (
-                        <SocialFeedItem
-                            key={item.id}
-                            user={item.user}
-                            action={item.action}
-                            paper={item.paper}
-                            timestamp={item.timestamp}
+
+
+                    {/* Social Feed */}
+                    <div className="space-y-3 bg-white rounded-xl  border border-[#F1F0EF] overflow-hidden">
+                        <h2 className="text-lg font-semibold text-[#5F4632] px-6 pt-4">Social Feed</h2>
+                        {socialFeed.map((item) => (
+                            <SocialFeedItem
+                                key={item.id}
+                                user={item.user}
+                                action={item.action}
+                                paper={item.paper}
+                                timestamp={item.timestamp}
+                            />
+                        ))}
+                    </div>
+
+                    {/* Discovery Sections */}
+                    <div className="mt-12 space-y-6">
+                        <DiscoverySection
+                            type="top-rated"
+                            title="Top-Rated This Week"
+                            papers={topRatedPapers}
                         />
-                    ))}
+
+                        <DiscoverySection
+                            type="trending"
+                            title="Trending in Your Interests"
+                            papers={trendingPapers}
+                        />
+
+                        <DiscoverySection
+                            type="collections"
+                            title="Popular Collections"
+                            collections={popularCollections}
+                        />
+                    </div>
                 </div>
 
-                {/* Discovery Sections */}
-                <div className="mt-12 space-y-8">
-                    <DiscoverySection
-                        type="top-rated"
-                        title="Top-Rated This Week"
-                        papers={topRatedPapers}
-                    />
-
-                    <DiscoverySection
-                        type="trending"
-                        title="Trending in Your Interests"
-                        papers={trendingPapers}
-                    />
-
-                    <DiscoverySection
-                        type="collections"
-                        title="Popular Collections"
-                        collections={popularCollections}
-                    />
-                </div>
             </div>
+
+            {/* Main Content */}
+
         </div>
     )
 }   
