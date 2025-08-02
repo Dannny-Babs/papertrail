@@ -120,8 +120,8 @@ export async function markOnboardingComplete(userId: string) {
   const { error } = await supabase
     .from("users")
     .update({
-      onboarding_completed: true,
-      onboarding_completed_at: new Date().toISOString(),
+      is_onboarded: true,
+      updated_at: new Date().toISOString(),
     })
     .eq("id", userId);
 
