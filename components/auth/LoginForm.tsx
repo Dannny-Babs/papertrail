@@ -57,8 +57,8 @@ export default function LoginForm() {
         <div className="flex flex-col items-start justify-center gap-12 w-1/2 mx-auto">
             <Image src="/images/wordmark.svg" alt="Logo" width={400} height={100} className="w-40" />
             <div className="flex flex-col items-start justify-center gap-2">
-                <h1 className="text-4xl tracking-tight font-semibold text-[#382719]">Welcome Back!</h1>
-                <p className="text-base text-stone-500">Enter your email to continue</p>
+                <h1 className="text-4xl tracking-tight font-medium text-[#5F4632] font-serif">Welcome Back!</h1>
+                <p className="text-base text-stone-500">Enter your email to continue to your account</p>
             </div>
 
             <Form {...form}>

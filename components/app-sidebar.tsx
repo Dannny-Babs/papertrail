@@ -1,10 +1,9 @@
+"use client"
 
 import {
   Sidebar,
   SidebarContent,
   SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -12,12 +11,20 @@ import {
   SidebarMenuSubItem,
   SidebarMenuSubButton,
   SidebarHeader,
+  SidebarFooter,
 } from "@/components/ui/sidebar"
 import Image from "next/image"
-import { Home, BookOpen, Search, FolderOpen, User, Settings, LogOut } from "lucide-react"
+import { Home, BookOpen, Search, FolderOpen, Settings, Headset } from "lucide-react"
+import { NavSecondary } from "./nav-secondary"
+import { NavUser } from "./nav-user"
 
 // Menu items for PaperTrail dashboard
 const data = {
+  user: {
+    name: "John Doe",
+    email: "john.doe@example.com",
+    avatar: "/images/avatar.png",
+  },
   navMain: [
     {
       title: "Home",
@@ -52,28 +59,25 @@ const data = {
       title: "Collections",
       url: "/dashboard/collections",
       icon: FolderOpen,
-    },
-    {
-      title: "Profile",
-      url: "/dashboard/profile",
-      icon: User,
-    },
+    },   
+  ],
+  navSecondary: [
     {
       title: "Settings",
-      url: "/dashboard/settings",
+      url: "#",
       icon: Settings,
     },
     {
-      title: "Log out",
-      url: "/auth/logout",
-      icon: LogOut,
-    },
+      title: "Get Help",
+      url: "#",
+      icon: Headset,
+   },
   ],
 }
 
 export function AppSidebar() {
   return (
-    <Sidebar className="bg-[#FFFDFB]">
+    <Sidebar className="bg-[#FFFDFB] border-none">
       <SidebarHeader>
         <div className="flex items-center py-3 border-b border-[#E4D4C7]">
           <Image src="/images/wordmark.svg" alt="PaperTrail" width={150} height={150} />
@@ -108,7 +112,11 @@ export function AppSidebar() {
             })}
           </SidebarMenu>
         </SidebarGroup>
+        <NavSecondary items={data.navSecondary} className="mt-auto" />
       </SidebarContent>
+      <SidebarFooter>
+        <NavUser user={data.user} />
+      </SidebarFooter>
     </Sidebar>
   )
 }

@@ -56,7 +56,7 @@ export default function SignupForm() {
         <div className="flex flex-col items-start justify-center gap-12 w-1/2 mx-auto">
             <Image src="/images/wordmark.svg" alt="Logo" width={400} height={100} className="w-40" />
             <div className="flex flex-col items-start justify-center gap-2">
-                <h1 className="text-4xl tracking-tight font-semibold text-[#382719]">Create an account</h1>
+                <h1 className="text-4xl tracking-tight font-medium text-[#5F4632] font-serif">Create an account</h1>
                 <p className="text-base text-stone-500">
                     Join a vibrant community of scholars and thinkers. Discover, organize, and discuss research papers with peers from around the world.
                 </p>

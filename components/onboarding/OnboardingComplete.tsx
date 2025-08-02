@@ -45,7 +45,7 @@ export default function OnboardingComplete() {
 
             {/* Header */}
             <div className="mb-8 max-w-xl">
-                <h1 className="text-3xl  font-bold text-amber-950 mb-2 leading-11">
+                <h1 className="text-3xl  font-bold text-amber-950 mb-2 leading-11 font-serif tracking-tight">
                     Welcome to the
                     <br />
                     PaperTrail community!

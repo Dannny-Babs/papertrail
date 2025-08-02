@@ -150,7 +150,7 @@ export default function PeersForm() {
         <div className="w-full">
             <div className="w-full">
                 <div className="mb-6">
-                    <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+                    <h2 className="text-3xl font-medium text-[#5F4632] mb-2 font-serif tracking-tight">
                         Find your research peers
                     </h2>
                     <p className="text-gray-600 dark:text-gray-300">
