@@ -22,13 +22,15 @@ export async function checkOnboardingStatus(
 
     const hasProfile = !profileError && profile && profile.username;
 
-    // Check if user has interests
-    const { data: interests, error: interestsError } = await supabase
-      .from("user_interests")
-      .select("interest_id")
-      .eq("user_id", user.id);
+    // Check if user has interests (now stored directly in users table)
+    const { data: userData, error: userError } = await supabase
+      .from("users")
+      .select("interests")
+      .eq("id", user.id)
+      .single();
 
-    const hasInterests = !interestsError && interests && interests.length >= 3;
+    const hasInterests =
+      !userError && userData?.interests && userData.interests.length >= 1;
 
     // Check if user has followed peers (optional, so we'll consider it complete if they have a profile)
     const { data: following, error: followingError } = await supabase
@@ -82,20 +84,25 @@ export async function saveProfile(
 }
 
 export async function saveInterests(userId: string, interests: string[]) {
-  // First, delete existing interests
-  await supabase.from("user_interests").delete().eq("user_id", userId);
+  try {
+    // For now, just update the user's interests field directly
+    // This assumes you have an 'interests' column in your users table
+    const { error } = await supabase
+      .from("users")
+      .update({
+        interests: interests,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", userId);
 
-  // Then insert new interests
-  const interestRecords = interests.map((interestId) => ({
-    user_id: userId,
-    interest_id: interestId,
-  }));
-
-  const { error } = await supabase
-    .from("user_interests")
-    .insert(interestRecords);
-
-  if (error) throw error;
+    if (error) {
+      console.error("Save interests error:", error);
+      throw error;
+    }
+  } catch (error) {
+    console.error("Failed to save interests:", error);
+    throw error;
+  }
 }
 
 export async function saveFollowing(userId: string, followingIds: string[]) {
@@ -162,16 +169,26 @@ export async function completeOnboarding(userId: string) {
 }
 
 export async function searchUsers(query: string, currentUserId: string) {
-  const { data, error } = await supabase
-    .from("users")
-    .select("id, username, full_name, avatar_url, school, degree")
-    .neq("id", currentUserId)
-    .or(
-      `full_name.ilike.%${query}%,username.ilike.%${query}%,school.ilike.%${query}%`
-    )
-    .limit(10);
+  try {
+    const { data, error } = await supabase
+      .from("users")
+      .select("id, username, full_name, avatar_url, school, degree")
+      .neq("id", currentUserId)
+      .or(
+        `full_name.ilike.%${query}%,username.ilike.%${query}%,school.ilike.%${query}%`
+      )
+      .limit(10);
 
-  return { data, error };
+    if (error) {
+      console.error("Search users error:", error);
+      return { data: null, error };
+    }
+
+    return { data, error: null };
+  } catch (error) {
+    console.error("Search users failed:", error);
+    return { data: null, error };
+  }
 }
 
 export async function followUser(followerId: string, followingId: string) {
@@ -193,11 +210,18 @@ export async function unfollowUser(followerId: string, followingId: string) {
 }
 
 export async function checkUsernameAvailable(username: string) {
-  const { data, error } = await supabase
-    .from("users")
-    .select("username")
-    .eq("username", username.toLowerCase())
-    .single();
+  try {
+    const { data, error } = await supabase
+      .from("users")
+      .select("username")
+      .eq("username", username.toLowerCase())
+      .maybeSingle();
+    if (error) {
+      return true;
+    }
 
-  return !data; // true if available, false if taken
+    return !data; // true if available, false if taken
+  } catch {
+    return true; // Assume available on error
+  }
 }

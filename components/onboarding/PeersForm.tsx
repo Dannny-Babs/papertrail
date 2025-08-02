@@ -5,22 +5,16 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
-import { useRouter } from "next/navigation"
 import { useState, useEffect } from "react"
 import Image from "next/image"
-
 import Button from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import {
-    Form,
-    FormControl,
-    FormField,
-    FormItem,
-    FormLabel,
-    FormMessage,
-} from "@/components/ui/form"
-import { Checkbox } from "@/components/ui/checkbox"
 import { useOnboarding } from "@/lib/onboarding-context"
+import Link from "next/link"
+import { markOnboardingComplete, saveFollowing, updateUserProfile, searchUsers, followUser, unfollowUser } from "@/lib/onboarding"
+import { getCurrentUser } from "@/lib/auth"
+import { User } from "@supabase/supabase-js"
+
 
 const FormSchema = z.object({
     following: z.array(z.string()),
@@ -35,63 +29,6 @@ interface UserResult {
     degree: string
 }
 
-// Mock search function - replace with actual implementation
-const searchUsers = async (searchTerm: string, currentUserId: string): Promise<{ data: UserResult[] | null, error: unknown }> => {
-    // Simulate API call delay
-    await new Promise(resolve => setTimeout(resolve, 500))
-
-    // Mock data - replace with actual Supabase query
-    const mockUsers: UserResult[] = [
-        {
-            id: "1",
-            username: "dr_smith",
-            full_name: "Dr. Sarah Smith",
-            avatar_url: undefined,
-            school: "Stanford University",
-            degree: "PhD in Computer Science"
-        },
-        {
-            id: "2",
-            username: "prof_johnson",
-            full_name: "Prof. Michael Johnson",
-            avatar_url: undefined,
-            school: "MIT",
-            degree: "PhD in Neuroscience"
-        },
-        {
-            id: "3",
-            username: "researcher_lee",
-            full_name: "Dr. Emily Lee",
-            avatar_url: undefined,
-            school: "UC Berkeley",
-            degree: "PhD in Environmental Science"
-        }
-    ]
-
-    const filtered = mockUsers.filter(user =>
-        user.full_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        user.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        user.school.toLowerCase().includes(searchTerm.toLowerCase())
-    )
-
-    return { data: filtered, error: null }
-}
-
-// Mock follow/unfollow functions - replace with actual implementation
-const followUser = async (followerId: string, followingId: string) => {
-    // TODO: Implement actual follow logic with Supabase
-    console.log(`User ${followerId} following ${followingId}`)
-}
-
-const updateUserProfile = async (userId: string, profileData: unknown) => {
-    // TODO: Implement actual profile update logic with Supabase
-    console.log(`Updating profile for user ${userId}:`, profileData)
-}
-
-const completeOnboarding = async (userId: string) => {
-    // TODO: Implement actual onboarding completion logic with Supabase
-    console.log(`Completing onboarding for user ${userId}`)
-}
 
 export default function PeersForm() {
     const [loading, setLoading] = useState(false)
@@ -100,10 +37,22 @@ export default function PeersForm() {
     const [followedUsers, setFollowedUsers] = useState<Set<string>>(new Set())
     const [searching, setSearching] = useState(false)
     const [completing, setCompleting] = useState(false)
-    const router = useRouter()
-    const { setStep } = useOnboarding()
-    // Mock current user - replace with actual user context
-    const currentUser = { id: "current-user-id" }
+    const [currentUser, setCurrentUser] = useState<User | null>(null)
+
+    const { setStep, data } = useOnboarding()
+
+    // Get current user on component mount
+    useEffect(() => {
+        const getUser = async () => {
+            try {
+                const user = await getCurrentUser()
+                setCurrentUser(user)
+            } catch (error) {
+                console.error("Failed to get current user:", error)
+            }
+        }
+        getUser()
+    }, [])
 
     const form = useForm<z.infer<typeof FormSchema>>({
         resolver: zodResolver(FormSchema),
@@ -115,7 +64,7 @@ export default function PeersForm() {
     // Search for users
     useEffect(() => {
         const performSearch = async () => {
-            if (searchTerm.length < 2) {
+            if (searchTerm.length < 2 || !currentUser?.id) {
                 setSearchResults([])
                 return
             }
@@ -125,6 +74,8 @@ export default function PeersForm() {
                 const { data: results, error } = await searchUsers(searchTerm, currentUser.id)
                 if (!error && results) {
                     setSearchResults(results)
+                } else {
+                    setSearchResults([])
                 }
             } catch (error) {
                 console.error('Search error:', error)
@@ -136,9 +87,14 @@ export default function PeersForm() {
 
         const debounce = setTimeout(performSearch, 300)
         return () => clearTimeout(debounce)
-    }, [searchTerm, currentUser.id])
+    }, [searchTerm, currentUser?.id])
 
     const handleFollow = async (userId: string) => {
+        if (!currentUser?.id) {
+            toast.error('User not authenticated')
+            return
+        }
+
         try {
             await followUser(currentUser.id, userId)
             setFollowedUsers(prev => new Set([...prev, userId]))
@@ -165,26 +121,31 @@ export default function PeersForm() {
     }
 
     const handleBack = () => {
-        router.push("/onboarding/interests")
+        setStep(2)
     }
 
     const handleComplete = async () => {
+        if (!currentUser?.id) {
+            toast.error('User not authenticated')
+            return
+        }
+
         setCompleting(true)
         try {
-            // TODO: Get actual onboarding data from context or form
+            // Get onboarding data from context
             const onboardingData = {
-                full_name: "John Doe",
-                username: "johndoe",
-                school: "University of Toronto",
-                degree: "PhD in Computer Science",
-                interests: ["Machine Learning", "AI"],
+                full_name: data.full_name || "",
+                username: data.username || "",
+                school: data.school || "",
+                degree: data.degree || "",
+                interests: data.interests || [],
             }
 
             // Update user profile with onboarding data
             await updateUserProfile(currentUser.id, onboardingData)
 
             // Mark onboarding as complete
-            await completeOnboarding(currentUser.id)
+            await markOnboardingComplete(currentUser.id)
 
             toast.success('Onboarding completed successfully!')
 
@@ -225,20 +186,36 @@ export default function PeersForm() {
                     />
                 </div>
 
-                {/* Following Count */}
-                {followedUsers.size > 0 && (
-                    <div className="mb-4">
-                        <p className="text-sm text-green-600 dark:text-green-400">
-                             Following {followedUsers.size} researcher{followedUsers.size !== 1 ? 's' : ''}
-                        </p>
+
+
+                <div className="flex justify-between">
+                    {/* Following Count */}
+                    {followedUsers.size > 0 && (
+                        <div className="mb-4">
+                            <p className="text-sm text-green-600 dark:text-green-400">
+                                Following {followedUsers.size} researcher{followedUsers.size !== 1 ? 's' : ''}
+                            </p>
+                        </div>
+                    )}
+
+                    <div className="flex justify-end">
+                        <Link href="#" onClick={handleSkip} className="text-sm text-gray-500 dark:text-gray-400">
+                            Skip for now
+                        </Link>
+
                     </div>
-                )}
+                </div>
+
 
                 {/* Search Results */}
                 <div className="mb-8">
                     {searching && (
-                        <div className="text-center py-4">
-                            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-indigo-600 mx-auto"></div>
+                        <div className=" w-full grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[600px] overflow-y-auto">
+                            <div className="w-full h-12 from-gray-200 to-gray-300 bg-gradient-to-r rounded-lg ">
+                                <div className="w-full h-12 from-gray-200 to-gray-300 bg-gradient-to-r rounded-lg ">
+
+                                </div>
+                            </div>
                         </div>
                     )}
 
@@ -249,49 +226,58 @@ export default function PeersForm() {
                     )}
 
                     {searchResults.length > 0 && (
-                        <div className="space-y-3 max-h-64 overflow-y-auto">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4  h-[600px] md:h-[400px] max-h-[420px] overflow-y-auto">
                             {searchResults.map(researcher => {
                                 const isFollowed = followedUsers.has(researcher.id)
                                 return (
                                     <div
                                         key={researcher.id}
-                                        className="flex flex-col space-y-6  justify-between w-auto p-3 border border-gray-200 rounded-xl bg-white"
+                                        className="flex flex-col h-full p-4 md:p-6 border-[1.25px] border-gray-300 rounded-xl bg-white  "
                                     >
-                                        <div className="flex flex-col  space-y-6">
-                                            <div className="w-10 h-10 bg-gray-200 dark:bg-gray-700 rounded-full flex items-center justify-center">
+                                        {/* Avatar and Name Section */}
+                                        <div className="flex flex-col  space-y-4 mb-4">
+                                            <div className="w-16 h-16 bg-gray-200 dark:bg-gray-700 rounded-full flex items-center justify-center flex-shrink-0">
                                                 {researcher.avatar_url ? (
                                                     <Image
                                                         src={researcher.avatar_url}
                                                         alt={researcher.full_name}
-                                                        width={40}
-                                                        height={40}
-                                                        className="w-10 h-10 rounded-full"
+                                                        width={48}
+                                                        height={48}
+                                                        className="w-20 h-20 rounded-full object-cover"
                                                     />
                                                 ) : (
-                                                    <span className="text-gray-600 dark:text-gray-400 font-medium">
+                                                    <span className="text-gray-600 dark:text-gray-400 font-medium text-lg">
                                                         {researcher.full_name.charAt(0).toUpperCase()}
                                                     </span>
                                                 )}
                                             </div>
-                                            <div>
-                                                <h3 className="font-semibold tracking-tight  text-lg text-[#1c1712]">
+                                            <div className="flex-1 min-w-0">
+                                                <h3 className="font-semibold text-lg text-gray-900 dark:text-white truncate">
                                                     {researcher.full_name}
                                                 </h3>
-                                                <p className="text-sm text-[#593415]">
-                                                    @{researcher.username} • {researcher.school}
-                                                </p>
-                                                <p className="text-xs text-gray-400 dark:text-gray-500 mt-2">
-                                                    {researcher.degree}
+                                                <p className="text-sm text-gray-500 dark:text-gray-400">
+                                                    @{researcher.username}
                                                 </p>
                                             </div>
                                         </div>
-                                        <Button
-                                            onClick={() => isFollowed ? handleUnfollow(researcher.id) : handleFollow(researcher.id)}
-                                            variant={isFollowed ? "secondary" : "primary"}
-                                            className="  text-sm px-4 py-2"
-                                        >
-                                            {isFollowed ? 'Following' : 'Follow'}
-                                        </Button>
+
+                                        {/* School and Degree Info */}
+                                        <div className="mb-4">
+                                            <p className="text-sm text-gray-600 dark:text-gray-300">
+                                                {researcher.school} • {researcher.degree}
+                                            </p>
+                                        </div>
+
+                                        {/* Follow Button - Always at bottom */}
+                                        <div className="mt-auto">
+                                            <Button
+                                                onClick={() => isFollowed ? handleUnfollow(researcher.id) : handleFollow(researcher.id)}
+                                                variant={isFollowed ? "secondary" : "primary"}
+                                                className="w-full text-sm px-3 py-2"
+                                            >
+                                                {isFollowed ? 'Following' : 'Follow'}
+                                            </Button>
+                                        </div>
                                     </div>
                                 )
                             })}
@@ -306,33 +292,28 @@ export default function PeersForm() {
                     )}
                 </div>
 
-                <div className="flex justify-between">
+                <div className="flex justify-end gap-4">
                     <Button
                         onClick={handleBack}
                         disabled={completing}
                         variant="secondary"
                     >
-                         Back
+                        Back
                     </Button>
 
-                    <div className="flex space-x-3">
-                        <Button
-                            onClick={handleSkip}
-                            disabled={completing}
-                            variant="secondary"
-                        >
-                            Skip for now
-                        </Button>
-                        <Button
-                            onClick={handleComplete}
-                            disabled={completing}
-                            loading={completing}
-                        >
-                            {completing ? 'Completing...' : 'Complete Setup →'}
-                        </Button>
-                    </div>
+
+
+                    <Button
+                        onClick={handleComplete}
+                        disabled={completing}
+                        loading={completing}
+                    >
+                        {completing ? 'Completing...' : 'Complete Setup'}
+                    </Button>
+
                 </div>
             </div>
         </div>
     )
-} 
+}
+

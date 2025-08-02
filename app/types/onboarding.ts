@@ -27,6 +27,7 @@ export interface User {
     degree: string
     avatar_url?: string
     interests: string[]
+    following: string[]
   }
   
   // Predefined research interests

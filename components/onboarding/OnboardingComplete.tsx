@@ -1,15 +1,15 @@
  
 "use client"
 
-import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
 
 import Button from "@/components/ui/button"
+import { useOnboarding } from "@/lib/onboarding-context"
 
 export default function OnboardingComplete() {
     const [loading, setLoading] = useState(false)
-    const router = useRouter()
+    const { setStep } = useOnboarding()
 
     useEffect(() => {
         // Show success toast when component mounts
@@ -21,12 +21,13 @@ export default function OnboardingComplete() {
     const handleGetStarted = async () => {
         setLoading(true)
 
+
         try {
             // TODO: Mark onboarding as complete in Supabase
             console.log("Onboarding completed")
 
             // Redirect to main app
-            router.push("/home")
+            setStep(3)
         } catch (error: unknown) {
             const errorMessage = error instanceof Error ? error.message : 'Unknown error'
             toast.error(`Failed to complete onboarding: ${errorMessage}`)

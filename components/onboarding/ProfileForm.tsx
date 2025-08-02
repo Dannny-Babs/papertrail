@@ -36,7 +36,7 @@ const FormSchema = z.object({
 })
 
 export default function ProfileForm() {
- 
+
     const { updateData, setStep } = useOnboarding()
     const [usernameAvailable, setUsernameAvailable] = useState<boolean | null>(null)
     const [checkingUsername, setCheckingUsername] = useState(false)
@@ -65,9 +65,10 @@ export default function ProfileForm() {
             try {
                 const available = await checkUsernameAvailable(username)
                 setUsernameAvailable(available)
-            } catch  {
+            } catch (error) {
+                console.error("Username check error:", error)
                 setUsernameAvailable(null)
-                toast.error("An error occurred while checking username availability.")
+                // Don't show error toast for username checks to avoid spam
             } finally {
                 setCheckingUsername(false)
             }
@@ -97,7 +98,7 @@ export default function ProfileForm() {
                 return
             }
             await saveProfile(user.id, {
-                email: user.email || "",  
+                email: user.email || "",
                 username: data.username,
                 fullName: data.full_name,
                 school: data.school,
@@ -120,134 +121,134 @@ export default function ProfileForm() {
 
     return (
         <div className=" w-full">
-          
-                <div className="w-full">
-                    <div className="mb-6">
-                        <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-                            Let&apos;s set up your profile
-                        </h2>
-                        <p className="text-gray-600 dark:text-gray-300">
-                            This information helps other researchers find and connect with you.
-                        </p>
-                    </div>
 
-                    <Form {...form}>
-                        <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
-                            {/* Full Name */}
-                            <FormField
-                                control={form.control}
-                                name="full_name"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel className="text-sm font-medium text-stone-600">
-                                            Full Name *
-                                        </FormLabel>
-                                        <FormControl>
-                                            <Input
-                                                placeholder="Grace Hopper"
-                                                className="w-full p-3 border-[1.25px] border-gray-200 rounded-lg h-11 shadow-none placeholder:text-stone-400"
-                                                {...field}
-                                            />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-
-                            {/* Username */}
-                            <FormField
-                                control={form.control}
-                                name="username"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                                            Username *
-                                        </FormLabel>
-                                        <FormControl>
-                                            <Input
-                                                placeholder="grad-grace"
-                                                className="w-full p-3 border-[1.25px] border-gray-200 rounded-lg h-11 shadow-none placeholder:text-gray-400"
-                                                {...field}
-                                                onChange={(e) => field.onChange(e.target.value.toLowerCase())}
-                                            />
-                                        </FormControl>
-                                        {checkingUsername && (
-                                            <p className="mt-1 text-sm text-stone-500">Checking availability...</p>
-                                        )}
-                                        {usernameAvailable === true && (
-                                            <span className="mt-1 text-sm text-green-600 flex flex-row items-center gap-2">
-                                                <span className="text-green-600">
-                                                    <span className="w-2 h-2 bg-green-600 shadow-sm shadow-green-700 animate-pulse rounded-full inline-block"></span>
-                                                </span>
-                                                Username available
-                                            </span>
-                                        )}
-                                        {usernameAvailable === false && (
-                                            <p className="mt-1 text-sm text-red-600">Username is taken</p>
-                                        )}
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-
-                            {/* School */}
-                            <FormField
-                                control={form.control}
-                                name="school"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                                            School/Institution *
-                                        </FormLabel>
-                                        <FormControl>
-                                            <Input
-                                                placeholder="University of Toronto"
-                                                className="w-full p-3 border-[1.25px] border-gray-200 rounded-lg h-11 shadow-none placeholder:text-gray-400"
-                                                {...field}
-                                            />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-
-                            {/* Degree */}
-                            <FormField
-                                control={form.control}
-                                name="degree"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                                            Degree/Field of Study *
-                                        </FormLabel>
-                                        <FormControl>
-                                            <Input
-                                                placeholder="PhD in Computer Science"
-                                                className="w-full p-3 border-[1.25px] border-gray-200 rounded-lg h-11 shadow-none placeholder:text-gray-400"
-                                                {...field}
-                                            />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-
-                        
-
-                            <div className="flex justify-end">
-                                <Button
-                                    type="submit"
-                                    disabled={checkingUsername}
-                                    className="bg-[#382719] hover:bg-[#382719]/90 text-white px-6 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-50 transition-colors"
-                                >
-                                    Continue
-                                </Button>
-                            </div>
-                        </form>
-                    </Form>
+            <div className="w-full">
+                <div className="mb-6">
+                    <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+                        Let&apos;s set up your profile
+                    </h2>
+                    <p className="text-gray-600 dark:text-gray-300">
+                        This information helps other researchers find and connect with you.
+                    </p>
                 </div>
 
-       
+                <Form {...form}>
+                    <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
+                        {/* Full Name */}
+                        <FormField
+                            control={form.control}
+                            name="full_name"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel className="text-sm font-medium text-stone-600">
+                                        Full Name *
+                                    </FormLabel>
+                                    <FormControl>
+                                        <Input
+                                            placeholder="Grace Hopper"
+                                            className="w-full p-3 border-[1.25px] border-gray-200 rounded-lg h-11 shadow-none placeholder:text-stone-400"
+                                            {...field}
+                                        />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+
+                        {/* Username */}
+                        <FormField
+                            control={form.control}
+                            name="username"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                                        Username *
+                                    </FormLabel>
+                                    <FormControl>
+                                        <Input
+                                            placeholder="grad-grace"
+                                            className="w-full p-3 border-[1.25px] border-gray-200 rounded-lg h-11 shadow-none placeholder:text-gray-400"
+                                            {...field}
+                                            onChange={(e) => field.onChange(e.target.value.toLowerCase())}
+                                        />
+                                    </FormControl>
+                                    {checkingUsername && (
+                                        <p className="mt-1 text-sm text-stone-500">Checking availability...</p>
+                                    )}
+                                    {usernameAvailable === true && (
+                                        <span className="mt-1 text-sm text-green-600 flex flex-row items-center gap-2">
+                                            <span className="text-green-600">
+                                                <span className="w-2 h-2 bg-green-600 shadow-sm shadow-green-700 animate-pulse rounded-full inline-block"></span>
+                                            </span>
+                                            Username available
+                                        </span>
+                                    )}
+                                    {usernameAvailable === false && (
+                                        <p className="mt-1 text-sm text-red-600">Username is taken</p>
+                                    )}
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+
+                        {/* School */}
+                        <FormField
+                            control={form.control}
+                            name="school"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                                        School/Institution *
+                                    </FormLabel>
+                                    <FormControl>
+                                        <Input
+                                            placeholder="University of Toronto"
+                                            className="w-full p-3 border-[1.25px] border-gray-200 rounded-lg h-11 shadow-none placeholder:text-gray-400"
+                                            {...field}
+                                        />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+
+                        {/* Degree */}
+                        <FormField
+                            control={form.control}
+                            name="degree"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                                        Degree/Field of Study *
+                                    </FormLabel>
+                                    <FormControl>
+                                        <Input
+                                            placeholder="PhD in Computer Science"
+                                            className="w-full p-3 border-[1.25px] border-gray-200 rounded-lg h-11 shadow-none placeholder:text-gray-400"
+                                            {...field}
+                                        />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+
+
+
+                        <div className="flex justify-end">
+                            <Button
+                                type="submit"
+                                disabled={checkingUsername}
+                                className="bg-[#382719] hover:bg-[#382719]/90 text-white px-6 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-50 transition-colors"
+                            >
+                                Continue
+                            </Button>
+                        </div>
+                    </form>
+                </Form>
+            </div>
+
+
         </div>
     )
 } 

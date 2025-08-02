@@ -10,13 +10,10 @@ import Button from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
     Form,
-    FormControl,
     FormField,
     FormItem,
-    FormLabel,
     FormMessage,
 } from "@/components/ui/form"
-import { Checkbox } from "@/components/ui/checkbox"
 import { useOnboarding } from "@/lib/onboarding-context"
 import { getCurrentUser } from "@/lib/auth"
 const FormSchema = z.object({
@@ -221,13 +218,13 @@ export default function InterestsForm() {
                         </div>
                     )}
 
-                    <div className="flex justify-between">
+                    <div className="flex justify-end gap-4">
                         <Button
                             type="button"
                             variant="secondary"
                             onClick={() => setStep(1)}
                         >
-                            ← Back
+                            Back
                         </Button>
                         <Button
                             type="submit"
