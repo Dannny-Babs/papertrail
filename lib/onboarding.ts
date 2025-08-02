@@ -1,6 +1,6 @@
 import { supabase } from "./supabase";
 import { User } from "@supabase/supabase-js";
-import { OnboardingData } from "../app/types/onboarding";
+import { OnboardingData, UserWithFollowData } from "../app/types/onboarding";
 
 export interface OnboardingStatus {
   isComplete: boolean;
@@ -168,12 +168,16 @@ export async function completeOnboarding(userId: string) {
   if (error) throw error;
 }
 
-export async function searchUsers(query: string, currentUserId: string) {
+export async function searchUsers(
+  query: string,
+  currentUserId: string
+): Promise<UserWithFollowData[]> {
   try {
     const { data, error } = await supabase
       .from("users")
-      .select("id, username, full_name, avatar_url, school, degree")
+      .select("id, username, full_name, avatar_url, school, degree, interests")
       .neq("id", currentUserId)
+      .eq("is_onboarded", true)
       .or(
         `full_name.ilike.%${query}%,username.ilike.%${query}%,school.ilike.%${query}%`
       )
@@ -181,22 +185,51 @@ export async function searchUsers(query: string, currentUserId: string) {
 
     if (error) {
       console.error("Search users error:", error);
-      return { data: null, error };
+      throw error;
     }
 
-    return { data, error: null };
+    // Check follow status for each user
+    const usersWithFollowStatus = await Promise.all(
+      (data || []).map(async (user) => {
+        const following = await isFollowing(currentUserId, user.id);
+        return {
+          ...user,
+          is_following: following,
+        } as UserWithFollowData;
+      })
+    );
+
+    return usersWithFollowStatus;
   } catch (error) {
     console.error("Search users failed:", error);
-    return { data: null, error };
+    throw error;
   }
 }
 
 export async function followUser(followerId: string, followingId: string) {
-  const { error } = await supabase
+  // Check if already following
+  const { data: existingFollow } = await supabase
     .from("follows")
-    .insert({ follower_id: followerId, following_id: followingId });
+    .select("id")
+    .eq("follower_id", followerId)
+    .eq("following_id", followingId)
+    .single();
+
+  if (existingFollow) {
+    throw new Error("Already following this user");
+  }
+
+  const { data, error } = await supabase
+    .from("follows")
+    .insert({
+      follower_id: followerId,
+      following_id: followingId,
+    })
+    .select()
+    .single();
 
   if (error) throw error;
+  return data;
 }
 
 export async function unfollowUser(followerId: string, followingId: string) {
@@ -207,6 +240,20 @@ export async function unfollowUser(followerId: string, followingId: string) {
     .eq("following_id", followingId);
 
   if (error) throw error;
+}
+
+export async function isFollowing(
+  followerId: string,
+  followingId: string
+): Promise<boolean> {
+  const { data } = await supabase
+    .from("follows")
+    .select("id")
+    .eq("follower_id", followerId)
+    .eq("following_id", followingId)
+    .single();
+
+  return !!data;
 }
 
 export async function checkUsernameAvailable(username: string) {
@@ -223,5 +270,63 @@ export async function checkUsernameAvailable(username: string) {
     return !data; // true if available, false if taken
   } catch {
     return true; // Assume available on error
+  }
+}
+
+export async function getSuggestedUsers(
+  currentUserId: string,
+  limit: number = 5
+): Promise<UserWithFollowData[]> {
+  try {
+    // Get users with similar interests
+    const { data: currentUser } = await supabase
+      .from("users")
+      .select("interests")
+      .eq("id", currentUserId)
+      .single();
+
+    if (!currentUser?.interests || currentUser.interests.length === 0) {
+      // If no interests, just return recent users
+      const { data, error } = await supabase
+        .from("users")
+        .select(
+          "id, username, full_name, avatar_url, school, degree, interests"
+        )
+        .neq("id", currentUserId)
+        .eq("is_onboarded", true)
+        .order("created_at", { ascending: false })
+        .limit(limit);
+
+      if (error) throw error;
+      return (data || []) as UserWithFollowData[];
+    }
+
+    // Find users with overlapping interests
+    const { data, error } = await supabase
+      .from("users")
+      .select("id, username, full_name, avatar_url, school, degree, interests")
+      .neq("id", currentUserId)
+      .eq("is_onboarded", true)
+      .overlaps("interests", currentUser.interests)
+      .limit(limit * 2); // Get more to filter out already following
+
+    if (error) throw error;
+
+    // Filter out users already being followed
+    const { data: following } = await supabase
+      .from("follows")
+      .select("following_id")
+      .eq("follower_id", currentUserId);
+
+    const followingIds = new Set(following?.map((f) => f.following_id) || []);
+
+    const suggested = (data || [])
+      .filter((user) => !followingIds.has(user.id))
+      .slice(0, limit);
+
+    return suggested as UserWithFollowData[];
+  } catch (error) {
+    console.error("Failed to get suggested users:", error);
+    return [];
   }
 }

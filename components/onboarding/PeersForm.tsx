@@ -1,39 +1,26 @@
 
 "use client"
 
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm } from "react-hook-form"
 import { toast } from "sonner"
-import { z } from "zod"
 import { useState, useEffect } from "react"
 import Image from "next/image"
 import Button from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { useOnboarding } from "@/lib/onboarding-context"
-import Link from "next/link"
-import { markOnboardingComplete, saveFollowing, updateUserProfile, searchUsers, followUser, unfollowUser } from "@/lib/onboarding"
+import { markOnboardingComplete, updateUserProfile, searchUsers, followUser, unfollowUser } from "@/lib/onboarding"
 import { getCurrentUser } from "@/lib/auth"
 import { User } from "@supabase/supabase-js"
+import { UserWithFollowData } from "@/app/types/onboarding"
 
 
-const FormSchema = z.object({
-    following: z.array(z.string()),
-})
 
-interface UserResult {
-    id: string
-    username: string
-    full_name: string
-    avatar_url?: string
-    school: string
-    degree: string
-}
+
+// Remove the local UserResult interface since we're using UserWithFollowData
 
 
 export default function PeersForm() {
-    const [loading, setLoading] = useState(false)
     const [searchTerm, setSearchTerm] = useState('')
-    const [searchResults, setSearchResults] = useState<UserResult[]>([])
+    const [searchResults, setSearchResults] = useState<UserWithFollowData[]>([])
     const [followedUsers, setFollowedUsers] = useState<Set<string>>(new Set())
     const [searching, setSearching] = useState(false)
     const [completing, setCompleting] = useState(false)
@@ -54,12 +41,7 @@ export default function PeersForm() {
         getUser()
     }, [])
 
-    const form = useForm<z.infer<typeof FormSchema>>({
-        resolver: zodResolver(FormSchema),
-        defaultValues: {
-            following: [],
-        },
-    })
+
 
     // Search for users
     useEffect(() => {
@@ -71,12 +53,8 @@ export default function PeersForm() {
 
             setSearching(true)
             try {
-                const { data: results, error } = await searchUsers(searchTerm, currentUser.id)
-                if (!error && results) {
-                    setSearchResults(results)
-                } else {
-                    setSearchResults([])
-                }
+                const results = await searchUsers(searchTerm, currentUser.id)
+                setSearchResults(results)
             } catch (error) {
                 console.error('Search error:', error)
                 toast.error('Failed to search for users')
@@ -106,8 +84,13 @@ export default function PeersForm() {
     }
 
     const handleUnfollow = async (userId: string) => {
+        if (!currentUser?.id) {
+            toast.error('User not authenticated')
+            return
+        }
+
         try {
-            // TODO: Implement actual unfollow logic
+            await unfollowUser(currentUser.id, userId)
             setFollowedUsers(prev => {
                 const newSet = new Set(prev)
                 newSet.delete(userId)
@@ -199,10 +182,12 @@ export default function PeersForm() {
                     )}
 
                     <div className="flex justify-end">
-                        <Link href="#" onClick={handleSkip} className="text-sm text-gray-500 dark:text-gray-400">
+                        <button
+                            onClick={handleSkip}
+                            className="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
+                        >
                             Skip for now
-                        </Link>
-
+                        </button>
                     </div>
                 </div>
 
@@ -240,23 +225,23 @@ export default function PeersForm() {
                                                 {researcher.avatar_url ? (
                                                     <Image
                                                         src={researcher.avatar_url}
-                                                        alt={researcher.full_name}
+                                                        alt={researcher.full_name || 'User'}
                                                         width={48}
                                                         height={48}
                                                         className="w-20 h-20 rounded-full object-cover"
                                                     />
                                                 ) : (
                                                     <span className="text-gray-600 dark:text-gray-400 font-medium text-lg">
-                                                        {researcher.full_name.charAt(0).toUpperCase()}
+                                                        {(researcher.full_name || 'U').charAt(0).toUpperCase()}
                                                     </span>
                                                 )}
                                             </div>
                                             <div className="flex-1 min-w-0">
                                                 <h3 className="font-semibold text-lg text-gray-900 dark:text-white truncate">
-                                                    {researcher.full_name}
+                                                    {researcher.full_name || 'Unknown User'}
                                                 </h3>
                                                 <p className="text-sm text-gray-500 dark:text-gray-400">
-                                                    @{researcher.username}
+                                                    @{researcher.username || 'unknown'}
                                                 </p>
                                             </div>
                                         </div>
@@ -264,7 +249,7 @@ export default function PeersForm() {
                                         {/* School and Degree Info */}
                                         <div className="mb-4">
                                             <p className="text-sm text-gray-600 dark:text-gray-300">
-                                                {researcher.school} • {researcher.degree}
+                                                {researcher.school || 'Unknown School'} • {researcher.degree || 'Unknown Degree'}
                                             </p>
                                         </div>
 

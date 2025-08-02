@@ -23,7 +23,7 @@ export default function OnboardingPage() {
           router.push('/signup')
           return
         }
-      } catch (error) {
+      } catch  {
         router.push('/login')
       } finally {
         setLoading(false)
