@@ -1,6 +1,6 @@
 "use client"
 
-import { Star, Bookmark, Eye, Share2, MoreHorizontal } from "lucide-react"
+import { Star, Bookmark, Eye, Share2, MoreHorizontal, Trash } from "lucide-react"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 
 interface PaperCardProps {
@@ -13,9 +13,12 @@ interface PaperCardProps {
     dateAdded?: string
     showReason?: boolean
     showDate?: boolean
+    gridView?: boolean
     onAddToLibrary?: () => void
     onViewDetails?: () => void
     onShare?: () => void
+    onAddToCollection?: () => void
+
 }
 
 export default function PaperCard({
@@ -28,9 +31,11 @@ export default function PaperCard({
     dateAdded,
     showReason = false,
     showDate = false,
+    gridView = false,
     onAddToLibrary,
     onViewDetails,
-    onShare
+    onShare,
+    onAddToCollection
 }: PaperCardProps) {
 
     const renderStars = (rating: number) => {
@@ -59,7 +64,6 @@ export default function PaperCard({
     return (
         <div className={`bg-card-background rounded-lg p-4 ${className}`}>
             <div className="flex items-start justify-between">
-
                 <div className="flex-1">
                     <h3 className="font-semibold text-lg text-[#5F4632] mb-1 font-serif tracking-tight">{title}</h3>
                     <p className="text-sm text-[#5F4632] mb-2">{authors} • {year}</p>
@@ -78,11 +82,11 @@ export default function PaperCard({
                     </div>
                 </div>
 
-                <div className="flex items-center gap-1 ml-4">
+                <div className="flex items-center gap-1 ml-4 text-[#5F4632] ">
                     {/* Quick Actions */}
                     <button
                         onClick={onViewDetails || (() => { })}
-                        className="h-8 w-8 p-0 hover:bg-gray-100 rounded-md flex items-center justify-center transition-colors"
+                        className={`h-8 w-8 p-0 hover:bg-[#F1F0EF] rounded-md flex items-center justify-center transition-colors ${gridView ? "hidden" : ""}`}
                         title="View Details"
                     >
                         <Eye size={14} className="text-gray-600" />
@@ -90,7 +94,7 @@ export default function PaperCard({
 
                     <button
                         onClick={onAddToLibrary || (() => { })}
-                        className="h-8 w-8 p-0 hover:bg-gray-100 rounded-md flex items-center justify-center transition-colors"
+                        className={`h-8 w-8 p-0 hover:bg-[#F1F0EF] rounded-md flex items-center justify-center transition-colors ${gridView ? "hidden" : ""}`}
                         title="Add to Library"
                     >
                         <Bookmark size={14} className="text-gray-600" />
@@ -117,6 +121,10 @@ export default function PaperCard({
                             <DropdownMenuItem onClick={onAddToLibrary || (() => { })}>
                                 <Bookmark size={14} className="mr-2" />
                                 Add to Library
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={onAddToCollection || (() => { })}>
+                                <Trash size={14} className="mr-2" />
+                                Add to Collection
                             </DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
