@@ -1,3 +1,5 @@
+"use client"
+
 import Image from "next/image"
 import PaperCard from "./PaperCard"
 import { User } from "lucide-react"

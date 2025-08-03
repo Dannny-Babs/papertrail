@@ -1,7 +1,10 @@
+"use client"
+
 import { Star, TrendingUp, Users } from "lucide-react"
 import PaperCard from "./PaperCard"
 
 interface Paper {
+    id: string
     title: string
     authors: string
     rating: number
@@ -9,6 +12,7 @@ interface Paper {
 }
 
 interface Collection {
+    id: string
     title: string
     author: string
     paperCount: number
@@ -35,6 +39,21 @@ export default function DiscoverySection({ type, title, papers, collections }: D
         }
     }
 
+    const handleAddToLibrary = (paperId: string) => {
+        console.log("Adding to library:", paperId)
+        // TODO: Implement add to library functionality
+    }
+
+    const handleViewDetails = (paperId: string) => {
+        console.log("Viewing details:", paperId)
+        // TODO: Implement view details functionality
+    }
+
+    const handleShare = (paperId: string) => {
+        console.log("Sharing paper:", paperId)
+        // TODO: Implement share functionality
+    }
+
     return (
         <div className="bg-white rounded-xl border border-gray-200 p-6">
             <div className="flex items-center gap-3 mb-6">
@@ -44,25 +63,25 @@ export default function DiscoverySection({ type, title, papers, collections }: D
 
             {papers && (
                 <div className="space-y-4">
-                    {papers.map((paper, index) => (
-                        <div key={index} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-                            <div>
-                                <h3 className="font-medium text-gray-900">{paper.title}</h3>
-                                <p className="text-sm text-gray-600">{paper.authors} • {paper.year}</p>
-                            </div>
-                            <div className="flex items-center gap-1">
-                                <Star className="text-yellow-400" size={16} fill="currentColor" />
-                                <span className="text-sm font-medium text-gray-900">{paper.rating}</span>
-                            </div>
-                        </div>
+                    {papers.map((paper) => (
+                        <PaperCard
+                            key={paper.id}
+                            title={paper.title}
+                            authors={paper.authors}
+                            year={paper.year}
+                            rating={paper.rating}
+                            onAddToLibrary={() => handleAddToLibrary(paper.id)}
+                            onViewDetails={() => handleViewDetails(paper.id)}
+                            onShare={() => handleShare(paper.id)}
+                        />
                     ))}
                 </div>
             )}
 
             {collections && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {collections.map((collection, index) => (
-                        <div key={index} className="p-4 bg-gray-50 rounded-lg">
+                    {collections.map((collection) => (
+                        <div key={collection.id} className="p-4 bg-gray-50 rounded-lg border border-[#F1F0EF] hover:shadow-sm transition-shadow">
                             <h3 className="font-medium text-gray-900 mb-1">{collection.title}</h3>
                             <p className="text-sm text-gray-600">by {collection.author} • {collection.paperCount} papers</p>
                         </div>

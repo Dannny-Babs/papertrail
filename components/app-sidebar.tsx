@@ -1,5 +1,6 @@
 "use client"
 
+import { usePathname } from "next/navigation"
 import {
   Sidebar,
   SidebarContent,
@@ -100,6 +101,15 @@ const data = {
 }
 
 export function AppSidebar() {
+  const pathname = usePathname()
+
+  const isActive = (url: string) => {
+    if (url === "/dashboard") {
+      return pathname === "/dashboard"
+    }
+    return pathname.startsWith(url)
+  }
+
   return (
     <Sidebar className="bg-[#FFFDFB] border-none">
       <SidebarHeader>
@@ -115,7 +125,7 @@ export function AppSidebar() {
               const IconComponent = item.icon
               return (
                 <SidebarMenuItem key={item.title} >
-                  <SidebarMenuButton asChild isActive={typeof window !== "undefined" ? window.location.pathname === item.url : false}>
+                  <SidebarMenuButton asChild isActive={isActive(item.url)}>
                     <a href={item.url} className="font-medium flex items-center gap-3">
                       {IconComponent && <IconComponent size={24} />}
                       {item.title}
@@ -125,7 +135,7 @@ export function AppSidebar() {
                     <SidebarMenuSub>
                       {item.items.map((subItem) => (
                         <SidebarMenuSubItem key={subItem.title}>
-                          <SidebarMenuSubButton asChild>
+                          <SidebarMenuSubButton asChild isActive={pathname === subItem.url}>
                             <a href={subItem.url}>{subItem.title}</a>
                           </SidebarMenuSubButton>
                         </SidebarMenuSubItem>
@@ -144,7 +154,7 @@ export function AppSidebar() {
               const IconComponent = item.icon
               return (
                 <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild>
+                  <SidebarMenuButton asChild isActive={isActive(item.url)}>
                     <a href={item.url} className="font-medium flex items-center gap-3">
                       {IconComponent && <IconComponent size={24} />}
                       {item.title}
